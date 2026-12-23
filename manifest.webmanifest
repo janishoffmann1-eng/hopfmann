@@ -1,0 +1,30 @@
+{
+ "name": "Hopfmann",
+ "short_name": "Hopfmann",
+ "description": "Dein Tagebuch für Craft Beer: über 100.000 Biere entdecken, mit Krügen bewerten und Bars in der Nähe finden.",
+ "lang": "de",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1c120a",
+ "theme_color": "#1c120a",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
