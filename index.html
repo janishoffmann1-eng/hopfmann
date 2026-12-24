@@ -2,7 +2,7 @@
 <html lang="de" data-design="hopfen">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' 'unsafe-eval' 'sha256-p4gbHRK8F7xmkyTEkR0JtD1iAUifo+D/masf/o2466I=' 'sha256-Kk0qRsL+AmDbshC5zdle8kD8XK+1+jVG+D5amYJ/Hhw=' 'sha256-gKoNluBMjRgvDt5jlBIU5iWNcd6BtknASEZdLxvvQow='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' 'unsafe-eval' 'sha256-p4gbHRK8F7xmkyTEkR0JtD1iAUifo+D/masf/o2466I=' 'sha256-Kk0qRsL+AmDbshC5zdle8kD8XK+1+jVG+D5amYJ/Hhw=' 'sha256-OobStU0UR5K6hGcDAm8OEQ5mZP3wJY5J38DnU6aUjMc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ; font-src 'self'; connect-src 'self' blob: data: ; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hopfmann</title>
@@ -984,6 +984,10 @@ footer{opacity:1!important;font-size:12px!important}
 @media(max-width:860px){:root[data-design=gerste] .tabbar a[aria-current]{background:light-dark(#2a1e0e,#4a381a);color:#ecc874}}
 @media(max-width:560px){.rank li{gap:12px;padding-inline:12px;grid-template-columns:22px 52px minmax(0,1fr) auto}.rank .mv{flex-direction:column;gap:4px}.rank .mv button{height:36px}}
 @media(min-width:641px){:root[data-design] .dhero{--gs:34% 70%;--gx:max(20%,calc(50vw - 440px));--gy:46%}}
+/* Gemeinsamer Katalog */
+.gemadm{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}.gemadm>i:first-child{font-size:26px;color:var(--amber-d)}.gemadm span{flex:1;min-width:0}.gemadm small{display:block}
+.gemr{display:flex;gap:14px;align-items:flex-start}.gemr>div{flex:1;min-width:0}.gemr img{width:104px;border-radius:14px;flex:none}
+.gemc label.f{display:block}.gemc label.f .in,.gemc label.f select{margin-top:4px;width:100%}.gem2{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}
 
 #inst{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:1500;max-width:460px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 12px 40px #0006,0 0 0 1px var(--line)}
 #inst img{width:48px;height:48px;border-radius:12px;flex:none}
@@ -2101,13 +2105,14 @@ const wStr=(v,n)=>typeof v==='string'?v.slice(0,n):'',wNum=(v,a,b)=>typeof v==='
 const wId=v=>typeof v==='string'&&/^[\w.:-]{1,120}$/.test(v)?v:'',wIds=(v,n)=>(Array.isArray(v)?v:[]).map(wId).filter(Boolean).slice(0,n);
 const wList=v=>(Array.isArray(v)?v:[]).filter(x=>typeof x==='string').map(x=>x.slice(0,60)).slice(0,20);
 const wImg=v=>typeof v==='string'&&v.length<3e6&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';
+const wSub=o=>o&&/^g-[a-f0-9]{16}$/.test(o.id)&&/^[a-f0-9]{32}$/.test(o.tok)?{sub:{id:o.id,tok:o.tok}}:{};
 function webClean(k,o){
   const m=/^(log|beer|list|photo|bar)_[\w.:-]{1,140}$/.exec(k),t=m?m[1]:k;if(!o||typeof o!=='object')return null;
   if(t==='log'){const beer=wId(o.beer);if(!beer||!/^\d{4}-\d{2}-\d{2}$/.test(o.date))return null;
     const r={beer,date:o.date,liked:!!o.liked,note:wStr(o.note,4000),ts:/^[\d:.TZ-]{1,30}$/.test(o.ts)?o.ts:''};
     r.r10=wNum(o.r10,0,10)??(wNum(o.rating,0,5)||0)*2;const d=wImg(o.photo?.data);if(d)r.photo={data:d};return r}
   if(t==='beer'){const id=k.slice(5),n=wStr(o.n,120);if(!wId(id)||!n)return null;
-    return{id,own:1,n,b:wStr(o.b,120),o:wStr(o.o,80)||'–',s:Object.hasOwn(STY,o.s)?o.s:'IPA',abv:wNum(o.abv,0,80)??0,ibu:wNum(o.ibu,0,300)??0,h:wList(o.h),m:wList(o.m),y:wStr(o.y,60)||'Unbekannt',x:wList(o.x),d:wStr(o.d,400)}}
+    return{id,...(id.startsWith('g-')?{}:{own:1,...wSub(o.sub)}),n,b:wStr(o.b,120),o:wStr(o.o,80)||'–',s:Object.hasOwn(STY,o.s)?o.s:'IPA',abv:wNum(o.abv,0,80)??0,ibu:wNum(o.ibu,0,300)??0,h:wList(o.h),m:wList(o.m),y:wStr(o.y,60)||'Unbekannt',x:wList(o.x),d:wStr(o.d,400)}}
   if(t==='list')return{name:wStr(o.name,80)||'Liste',items:wIds(o.items,1000),created:wNum(o.created,0,9e15)??0};
   if(t==='photo'){const d=wImg(o.data);return d?{data:d,...(o.studio?{studio:1}:{})}:null}
   if(t==='bar'){const lat=wNum(o.lat,-90,90),lng=wNum(o.lng,-180,180);return lat==null||lng==null?null:{n:wStr(o.n,80),t:wStr(o.t,40),c:wStr(o.c,60),a:wStr(o.a,120),lat,lng}}
@@ -2139,7 +2144,7 @@ function webHint(force){
 document.addEventListener('click',e=>{const t=e.target.closest?.('#webexp,#webinst');if(!t)return;t.id==='webexp'?webExport():webHint(true)});
 document.addEventListener('change',e=>{if(e.target.id==='webimp'){const f=e.target.files[0];e.target.value='';if(f)webImport(f)}});
 
-function put(id,obj){S[id]=obj;saveLocal();if(col)col.doc(id).set(obj).catch(()=>toast('Online-Speichern fehlgeschlagen, lokal gesichert'));render()}
+function put(id,obj){const kp=gemKeep(id,obj);if(kp)put(...kp);S[id]=obj;saveLocal();if(col)col.doc(id).set(obj).catch(()=>toast('Online-Speichern fehlgeschlagen, lokal gesichert'));render()}
 function del(id){delete S[id];saveLocal();if(col)col.doc(id).delete().catch(()=>{});render()}
 let meName='';
 (async()=>{
@@ -2167,7 +2172,9 @@ let meName='';
 /* ---------- data ---------- */
 const K=['id','n','b','o','s','abv','ibu','h','m','y','x','d'];
 const BASE=B0.map(a=>Object.fromEntries(K.map((k,i)=>[k,a[i]])));
-const beers=()=>BASE.concat(Object.keys(S).filter(k=>k.startsWith('beer_')).map(k=>S[k]));
+/* geteilte Biere aller Nutzer (m_gem.js). GEMAPI: Adresse des Servers, nur in der Website gesetzt */
+const GEMAPI='',GMAP=new Map();
+const beers=()=>{const own=Object.keys(S).filter(k=>k.startsWith('beer_')&&!GMAP.has(k.slice(5))).map(k=>S[k]),sub=new Set(own.map(b=>b.sub?.id));return BASE.concat(own,[...GMAP.values()].filter(b=>!sub.has(b.id)))};
 const BMAP=new Map(BASE.map(b=>[b.id,b]));
 /* ---------- catalogue: many more beers without photo, loaded only when needed (kat/kN.js) ---------- */
 const KAT=[],KMAP=new Map(),KN=(typeof KATN!=='undefined'&&KATN)||{n:0,shards:0};let KST=0,KP=null;
@@ -2185,7 +2192,7 @@ function loadKat(){if(KP)return KP;if(!KN.shards)return KP=Promise.resolve();KST
     .then(()=>{KST=2},()=>{KST=3;KP=null});return KP}
 function katDesc(b){const l=LAND[b.o];return `${b.s==='Bier'?'Bier':b.s==='Alkoholfrei'?'Alkoholfreies Bier':b.s} von ${b.b}${l?' aus '+l:''}.${b.abv!=null?` ${num(b.abv)} % Alkohol.`:''} Angaben laut ${ksrc(b)[0]}, nicht einzeln geprüft.`}
 let KRT=0;
-const beer=id=>{const b=BMAP.get(id)||S['beer_'+id]||KMAP.get(id);if(!b&&KST===0&&isKatId(id)&&!KRT){KRT=1;loadKat().then(()=>{render()})}return b};
+const beer=id=>{const b=BMAP.get(id)||GMAP.get(id)||S['beer_'+id]||KMAP.get(id);if(!b&&KST===0&&isKatId(id)&&!KRT){KRT=1;loadKat().then(()=>{render()})}return b};
 const logs=()=>Object.entries(S).filter(([k])=>k.startsWith('log_')).map(([k,v])=>({...v,key:k})).sort((a,b)=>(b.date+(b.ts||'')).localeCompare(a.date+(a.ts||'')));
 const rv=l=>l.r10!=null?+l.r10:(l.rating?Math.max(1,l.rating*2):0);
 function myRating(id){const l=logs().filter(x=>x.beer===id&&rv(x));return l.length?rv(l[0]):0}
@@ -2400,21 +2407,21 @@ function loadPacks(){if(PKP||typeof PACK==='undefined')return PKP;PKP=1;needPack
 /* stage light: near-black beers glow in a warm malt brown instead of grey */
 const stageC=c=>lum(c)<.2?'#74452c':c;
 function art(b,extra=''){
-  const p=S['photo_'+b.id];let inner;const im=imgOf(b);
-  if(p&&(p.url||p.data)&&/^(https:|\/_blob\/|data:image\/)/.test(p.url||p.data))inner=`<img src="${esc(p.url||p.data)}" alt="${esc(b.n)}" loading="lazy">`;
+  const p=S['photo_'+b.id]||b.ph;let inner;const im=imgOf(b);
+  if(p&&(p.url||p.data)&&(p===b.ph||/^(https:|\/_blob\/|data:image\/)/.test(p.url||p.data)))inner=`<img src="${esc(p.url||p.data)}" alt="${esc(b.n)}" loading="lazy">`;
   else if(im){const u=cutSrc(b.id),pk=pkAttr(b.id),a=(typeof ASP!=='undefined'&&ASP[b.id])||.3,t=a>=.5?'can':a>=.37?'stub':'btl';
     inner=`<span class="studio t-${t}" style="--bc:${stageC(color(b.s))}"><img src="${u}"${pk} alt="${esc(b.n)}" loading="lazy" decoding="async"><i class="sheen"${pk} style="-webkit-mask-image:url(${u});mask-image:url(${u})"></i></span>`}
   else inner=`<span class="studio sv" style="--bc:${stageC(color(b.s))}">${premSvg(b)}</span>`;
   return `<span class="art">${inner}${extra}</span>`;
 }
 /* free-standing product (no background) for hero + tiles */
-function cutout(b,k){const p=S['photo_'+b.id],im=imgOf(b);
+function cutout(b,k){const p=S['photo_'+b.id]||b.ph,im=imgOf(b);
   if(!(p&&(p.url||p.data))&&im)return `<img class="cut" src="${cutSrc(b.id)}"${pkAttr(b.id)} alt="${esc(b.n)}" loading="lazy" decoding="async">`;
   if(p&&(p.url||p.data))return art(b);
   return premSvg(b,{tight:1})}
 // Catalog.beer-Kennungen stehen gekuerzt (base64url) im Katalog, der Link braucht die lange Form
 const kref=id=>{const r=id.slice(id.indexOf('-')+1);if(!id.startsWith('cb-'))return r;try{const h=[...atob(r.replace(/-/g,'+').replace(/_/g,'/'))].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5')}catch(e){return r}};
-function credit(b){const im=imgOf(b);if(b.kat&&!im&&!S['photo_'+b.id]){const s=ksrc(b);return s[1]?`<a class="credit" href="${s[1]+esc(kref(b.id))}" target="_blank" rel="noopener">Daten: ${s[0]}${b.id.startsWith('cb-')?' (CC BY 4.0)':''}</a>`:''}if(!im||S['photo_'+b.id])return '';
+function credit(b){const im=imgOf(b);if(b.gem)return '<span class="credit">Von Nutzern vorgeschlagen</span>';if(b.kat&&!im&&!S['photo_'+b.id]){const s=ksrc(b);return s[1]?`<a class="credit" href="${s[1]+esc(kref(b.id))}" target="_blank" rel="noopener">Daten: ${s[0]}${b.id.startsWith('cb-')?' (CC BY 4.0)':''}</a>`:''}if(!im||S['photo_'+b.id])return '';
   return `<a class="credit" href="https://world.openfoodfacts.org/product/${esc(im)}" target="_blank" rel="noopener">Foto: Open Food Facts · CC BY-SA</a>`}
 function mug(f,w,anim){const h=Math.round(w*1.2);
   return `<svg class="mg" width="${w}" height="${h}" viewBox="0 0 26 31" aria-hidden="true"><path d="M18.5 11h2.8a3.2 3.2 0 0 1 3.2 3.2v5.6a3.2 3.2 0 0 1-3.2 3.2h-2.8" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="2" y="7" width="17" height="22.5" rx="3.5" fill="currentColor" opacity=".35"/><g><rect class="liq" x="2" y="7" width="17" height="22.5" rx="3.5" fill="url(#mgq)" style="transform:scaleY(${f})"/></g><path class="foam" d="M1.5 9.2c0-3.6 3-5 5-3.8 1.2-2.6 5.6-2.6 6.8 0 1.8-1.2 5.6-.2 5.4 3.8z" fill="#fffaf0" stroke="#e9d6b4" stroke-width=".8" style="opacity:${f>=1?1:0}"/>${f>0&&f<1?'':''}</svg>`}
@@ -2546,7 +2553,7 @@ ${SOC.on?`<label class="chk"><input type="checkbox" id="lpstory" checked><span>I
 <select id="tolist"><option value="">Liste wählen …</option>${lists.map(([k,l])=>`<option value="${esc(k)}">${esc(l.name)}</option>`).join('')}<option value="__new">Neue Liste …</option></select>
 <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><label class="btn ghost" for="photo" style="flex:1;white-space:nowrap"><i class="ph ph-camera"></i>${ph?'Neues Foto':'Foto aufnehmen'}</label>${ph?`<button class="btn ghost" id="rmphoto" aria-label="Foto entfernen"><i class="ph ph-trash"></i></button>`:''}</div><input type="file" id="photo" accept="image/*" capture="environment" hidden>
 <div style="display:flex;gap:14px;justify-content:center;margin-top:14px;flex-wrap:wrap"><a class="link small" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(b.b+' '+b.n+' beer')}"><i class="ph ph-image"></i>Bilder im Web</a><a class="link small" target="_blank" rel="noopener" href="https://untappd.com/search?q=${encodeURIComponent(b.b+' '+b.n)}"><i class="ph ph-arrow-square-out"></i>Untappd</a></div>
-${b.own?`<button class="btn ghost" id="delbeer" style="width:100%;margin-top:12px"><i class="ph ph-trash"></i>Eigenes Bier löschen</button>`:''}
+${gemBox(b)}${b.own?`<button class="btn ghost" id="delbeer" style="width:100%;margin-top:12px"><i class="ph ph-trash"></i>Eigenes Bier löschen</button>`:''}
 </div></div></div></section>`};
 function logRow(l){const b=beer(l.beer);if(!b)return'';const d=fmtD(l.date);
   return `<li><div class="d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</small></div><a href="#bier-${esc(b.id)}" style="display:block">${logPhoto(l)||art(b)}</a><div><b>${esc(b.n)}</b>${l.story?' <i class="ph-fill ph-film-strip story-ic" title="In der Story geteilt"></i>':''} <span class="mut small">${esc(b.b)}</span>${rateLine(rv(l),l.liked)}${l.note?`<div class="nt">${esc(l.note)}</div>`:''}</div><button class="x" data-dellog="${esc(l.key)}" aria-label="Eintrag löschen"><i class="ph ph-x"></i></button></li>`}
@@ -2655,9 +2662,9 @@ ${likedB.length?`<section class="band"><div class="wrap"><div class="row"><h2>Ge
 
 /* ---------- dialogs ---------- */
 const dlg=$('#dlg');
-function openDlg(html,onSubmit){dlg.innerHTML=`<form method="dialog" id="df">${html}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:22px"><button type="button" class="btn ghost" id="dcancel">Abbrechen</button><button class="btn">Speichern</button></div></form>`;
+function openDlg(html,onSubmit,btns){dlg.innerHTML=`<form method="dialog" id="df">${html}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap"><button type="button" class="btn ghost" id="dcancel">Abbrechen</button>${btns||'<button class="btn">Speichern</button>'}</div></form>`;
   $('#dcancel').onclick=()=>dlg.close();
-  $('#df').onsubmit=e=>{e.preventDefault();if(onSubmit(new FormData(e.target))!==false)dlg.close()};
+  $('#df').onsubmit=e=>{e.preventDefault();if(onSubmit(new FormData(e.target),e.submitter?.value)!==false)dlg.close()};
   dlg.showModal();dlg.querySelector('input')?.focus()}
 function openBarDlg(ll){openDlg(`<h2>Neuer Ort</h2><p class="small mut">Position ${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}</p>
 <label class="f" for="bn">Name</label><input class="in" id="bn" name="n" required>
@@ -2674,12 +2681,12 @@ function openBeerDlg(){openDlg(`<h2>Bier hinzufügen</h2>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f" for="fa">Alkohol %</label><input class="in" id="fa" name="abv" type="number" step="0.1" min="0" max="20" value="5"></div><div><label class="f" for="fi">IBU</label><input class="in" id="fi" name="ibu" type="number" min="0" max="150" value="30"></div></div>
 <label class="f" for="fh">Hopfen (mit Komma)</label><input class="in" id="fh" name="h" placeholder="Citra, Mosaic">
 <label class="f" for="fm">Malz (mit Komma)</label><input class="in" id="fm" name="m" placeholder="Pale Malt, Haferflocken">
-<label class="f" for="fy">Hefe</label><input class="in" id="fy" name="y" list="yl" placeholder="US-Ale-Hefe"><datalist id="yl">${[...new Set(beers().map(b=>b.y))].map(y=>`<option value="${esc(y)}">`).join('')}</datalist>`,fd=>{
+<label class="f" for="fy">Hefe</label><input class="in" id="fy" name="y" list="yl" placeholder="US-Ale-Hefe"><datalist id="yl">${[...new Set(beers().map(b=>b.y))].map(y=>`<option value="${esc(y)}">`).join('')}</datalist>`,(fd,wer)=>{
   const sp=v=>String(v||'').split(',').map(s=>s.trim()).filter(Boolean);
   const n=fd.get('n').trim(),b=fd.get('b').trim();if(!n||!b)return false;
   const id='u-'+slug(b+'-'+n)+'-'+Date.now().toString(36);
   put('beer_'+id,{id,own:1,n,b,o:fd.get('o').trim()||'–',s:fd.get('s'),abv:+fd.get('abv')||0,ibu:+fd.get('ibu')||0,h:sp(fd.get('h')),m:sp(fd.get('m')),y:fd.get('y').trim()||'Unbekannt',x:[],d:''});
-  location.hash='bier-'+id;toast('Bier angelegt')})}
+  location.hash='bier-'+id;toast('Bier angelegt');if(wer==='alle')gemSubmit(id)},GEM.on?gemBtns():'')}
 
 function listTpls(){const B=beers().filter(b=>imgOf(b)),pick=(f,n)=>B.filter(f).sort((a,b)=>hash(a.id)-hash(b.id)).slice(0,n);
   return[['Top 10 IPAs','Die hopfigsten Biere, die du probieren willst',pick(b=>/IPA/.test(b.s),10)],
@@ -2796,7 +2803,7 @@ ${m?`<p class="mut" style="margin:6px 0 0">Das Bild wird bei <b>${esc(m.n)}</b> 
 <label class="f" for="fh">Hopfen (mit Komma)</label><input class="in" id="fh" name="h" value="${esc(arr(r?.hops))}">
 <label class="f" for="fm">Malz (mit Komma)</label><input class="in" id="fm" name="m" value="${esc(arr(r?.malts))}">
 <label class="f" for="fy">Hefe</label><input class="in" id="fy" name="y" value="${esc(r?.yeast||'')}">`}
-<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap"><label class="btn ghost" for="scanin2"><i class="ph ph-camera"></i>Neues Foto</label><input type="file" id="scanin2" accept="image/*" capture="environment" hidden><button class="btn">${m?'Bild speichern':'Bier anlegen'}</button></div></div></form>`;
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap"><label class="btn ghost" for="scanin2"><i class="ph ph-camera"></i>Neues Foto</label><input type="file" id="scanin2" accept="image/*" capture="environment" hidden>${m?'<button class="btn">Bild speichern</button>':gemBtns('Bier anlegen')}</div></div></form>`;
   if(!dlg.open)dlg.showModal();
   $('#scanin2').onchange=e=>{const f=e.target.files[0];if(f){dlg.close();scanFlow(f)}};
   $('#df').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);const sp=v=>String(v||'').split(',').map(s=>s.trim()).filter(Boolean);
@@ -2804,9 +2811,124 @@ ${m?`<p class="mut" style="margin:6px 0 0">Das Bild wird bei <b>${esc(m.n)}</b> 
     if(!id){const n=String(fd.get('n')||'').trim(),b=String(fd.get('b')||'').trim();if(!n||!b)return;
       id='u-'+slug(b+'-'+n)+'-'+Date.now().toString(36);
       put('beer_'+id,{id,own:1,n,b,o:String(fd.get('o')||'').trim()||'–',s:fd.get('s'),abv:+fd.get('abv')||0,ibu:+fd.get('ibu')||0,h:sp(fd.get('h')),m:sp(fd.get('m')),y:String(fd.get('y')||'').trim()||'Unbekannt',x:[],d:typeof r?.description==='string'?r.description.slice(0,240):''})}
-    e.submitter&&(e.submitter.disabled=true);
-    await saveStudio(id,blob,canvas);dlg.close();SFX.cheers();{const h='bier-'+id;if(location.hash.slice(1)===h)render();else location.hash=h}toast(fd.get('match')?'Studiobild gespeichert':'Bier angelegt')};
+    const wer=e.submitter?.value,neu=!fd.get('match');for(const x of dlg.querySelectorAll('button'))x.disabled=true;
+    await saveStudio(id,blob,canvas);dlg.close();SFX.cheers();{const h='bier-'+id;if(location.hash.slice(1)===h)render();else location.hash=h}toast(neu?'Bier angelegt':'Studiobild gespeichert');if(neu&&wer==='alle')gemSubmit(id)};
 }
+
+/* ---------- shared beers: propose, review, show to everyone ---------- */
+/* Zwei Wege mit gleicher Oberfläche: Website -> eigener Server (GEMAPI, siehe server/worker.js), Claude-Version -> gemeinsame Datenbank.
+   Öffentlich wird nur, was der Besitzer freigibt. Tagebuch, Wertungen und Notizen gehen nie mit. */
+const GEM={on:false,admin:false,key:'',db:null,A:[],n:0,done:{},st:{},busy:false};
+const gT=(v,n)=>typeof v==='string'?v.slice(0,n):'',gN=(v,b)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(0,v)):null,gL=v=>(Array.isArray(v)?v:[]).filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,12);
+function gemBeer(id,o,url){if(!o||typeof o!=='object'||!/^g-[a-z0-9]{8,40}$/.test(id)||!gT(o.n,80).trim())return null;
+  return{id,gem:1,n:gT(o.n,80),b:gT(o.b,80),o:gT(o.o,60)||'–',s:Object.hasOwn(STY,o.s)?o.s:'Bier',abv:gN(o.abv,70),ibu:gN(o.ibu,200),h:gL(o.h),m:gL(o.m),y:gT(o.y,60),x:[],d:gT(o.d,240),...(url?{ph:{url}}:{})}}
+function gemSet(list){GMAP.clear();for(const b of list)if(b)GMAP.set(b.id,b);
+  const v=route()[0];if(!(v==='entdecken'&&document.activeElement?.id==='q')&&!document.querySelector('.stv'))render()}
+/* put() ruft das auf: Wer ein geteiltes Bier einträgt, behält eine Kopie der Angaben, falls es später aus dem Katalog verschwindet */
+function gemKeep(k,o){const b=k.startsWith('log_')&&GMAP.get(o?.beer);if(!b||S['beer_'+b.id])return null;const{ph,gem,...r}=b;return['beer_'+b.id,r]}
+const gemOwn=()=>Object.keys(S).filter(k=>k.startsWith('beer_')&&S[k].sub?.id).map(k=>S[k]);
+const gemBlob=u=>typeof u==='string'&&/^\/_blob\/[\w.-]+$/.test(u)?u:'';
+const gemErr=(m,x={})=>Object.assign(new Error(m),{gem:1},x);
+async function gemApi(p,body,adm){let r;
+  try{r=await fetch(GEMAPI+p,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json',...(adm?{authorization:'Bearer '+GEM.key}:{})},body:JSON.stringify(body)})}catch(e){throw gemErr('Keine Verbindung. Versuch es später noch einmal.')}
+  const d=await r.json().catch(()=>null);if(!r.ok)throw gemErr(gT(d?.err,200)||'Das hat nicht geklappt.',{status:r.status});return d}
+
+/* --- Website --- */
+async function gemWeb(){
+  GEM.on=true;try{GEM.key=localStorage.getItem('hopfenbuch:pruef')||''}catch(e){}GEM.admin=!!GEM.key;gemLink();
+  try{const c=JSON.parse(localStorage.getItem('hopfenbuch:gem')||'[]');if(Array.isArray(c)&&c.length)gemWebList(c)}catch(e){}
+  try{const a=await gemApi('/biere');if(Array.isArray(a)){gemWebList(a);try{localStorage.setItem('hopfenbuch:gem',JSON.stringify(a.slice(0,1500)))}catch(e){}}}catch(e){}
+  gemStatus();if(GEM.admin)gemPending()}
+const gemWebList=a=>gemSet(a.map(o=>gemBeer(gT(o?.id,60),o,o?.f?GEMAPI+'/foto/'+o.id+'.jpg':'')));
+async function gemStatus(){const M=gemOwn();if(!M.length)return;
+  try{const r=await gemApi('/status',{a:M.slice(-40).map(b=>({id:b.sub.id,tok:b.sub.tok}))});if(r&&typeof r==='object'){GEM.st=r;if(route()[0]==='bier')render()}}catch(e){}}
+/* Freischalt-Link …/#pruefen-SCHLUESSEL: der Teil nach # geht nie an einen Server und verschwindet sofort aus der Adresszeile */
+function gemLink(){const m=/^#pruefen-([\w-]{20,100})$/.exec(location.hash);if(!m||!GEMAPI)return;GEM.key=m[1];GEM.admin=true;try{localStorage.setItem('hopfenbuch:pruef',m[1])}catch(e){}history.replaceState(history.state,'','#pruefen')}
+
+/* --- Claude-Version: beersugg/<nutzer> sieht nur der Nutzer selbst und der Besitzer, beerok/<id> schreibt nur der Besitzer --- */
+function gemClaude(){if(GEM.on||GEMAPI)return;GEM.on=true;GEM.db=SOC.db;GEM.admin=SOC.owner;
+  const pend=()=>{GEM.A=[];for(const uid in GEM.raw)for(const it of GEM.raw[uid]){if(GEM.done[it.id]||!gemBeer(it.id,it.b))continue;GEM.A.push({...gemBeer(it.id,it.b),ts:+it.ts||0,foto:gemBlob(it.foto),uid})}
+    GEM.A.sort((a,b)=>a.ts-b.ts);GEM.n=GEM.A.length;if(['pruefen','profil'].includes(route()[0])&&!gemTyping())render()};
+  GEM.raw={};GEM.mine=[];
+  const items=d=>(Array.isArray(d?.items)?d.items:[]).filter(x=>x&&typeof x==='object'&&typeof x.id==='string').slice(0,40);
+  try{GEM.db.collection('beerok').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;GEM.done={};const L=[];
+    for(const d of s.docs){const o=d.data();GEM.done[d.id]=o.st==='ok'?'ok':'nein';if(o.st==='ok')L.push(gemBeer(d.id,o.b,gemBlob(o.foto)))}
+    GEM.st=GEM.done;gemSet(L);if(GEM.admin)pend()},()=>{})}catch(e){}
+  try{GEM.db.doc('beersugg/'+SOC.uid).onSnapshot(s=>{if(s.metadata?.fromCache)return;GEM.mine=items(s.exists?s.data():null);GEM.loaded=true},()=>{})}catch(e){}
+  if(GEM.admin)try{GEM.db.collection('beersugg').onSnapshot(s=>{GEM.raw={};for(const d of s.docs)GEM.raw[d.id]=items(d.data());pend()},()=>{})}catch(e){}}
+
+/* --- vorschlagen --- */
+const gemData=b=>({n:b.n,b:b.b,o:b.o,s:b.s,abv:b.abv||null,ibu:b.ibu||null,h:b.h||[],m:b.m||[],y:b.y==='Unbekannt'?'':b.y||'',d:b.d||''});
+/* gleiches Bier schon im Katalog? */
+async function gemTwin(n,b,not){await loadKat();const a=norm(n),c=norm(b);
+  for(const x of beers().concat(KAT)){if(x.id===not||x.own||norm(x.n)!==a)continue;const y=norm(x.b);if(y===c||(c.length>3&&y.length>3&&(y.includes(c)||c.includes(y))))return x}return null}
+async function gemFoto(id){const p=S['photo_'+id];if(!p)return null;
+  if(!GEMAPI)return gemBlob(p.url)||null;
+  if(!p.data)return null;const im=new Image();im.src=p.data;await im.decode();const s=Math.min(1,500/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
+async function gemSubmit(id){const b=S['beer_'+id];if(!GEM.on||!b||GEM.busy)return;GEM.busy=true;
+  try{const t=await gemTwin(b.n,b.b,id);if(t)throw gemErr(`${t.n} von ${t.b} steht schon im Katalog.`);
+    const d=gemData(b);let foto=null;try{foto=await gemFoto(id)}catch(e){}
+    let sub;
+    if(GEMAPI){sub=await gemApi('/einreichen',{...d,foto,ja:true});if(!/^g-/.test(sub?.id))throw gemErr('Das hat nicht geklappt.')}
+    else{if(!GEM.loaded)throw gemErr('Vorschläge gehen hier gerade nicht. Versuch es später noch einmal.');
+      sub={id:'g-'+[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('')};
+      const items=GEM.mine.filter(x=>!GEM.done[x.id]);if(items.length>=20)throw gemErr('Du hast schon 20 Biere in Prüfung. Warte kurz auf die Freigabe.');
+      items.push({id:sub.id,ts:Date.now(),b:d,...(foto?{foto}:{})});
+      try{await GEM.db.doc('beersugg/'+SOC.uid).set({items})}catch(e){throw gemErr('Vorschlagen geht nur, wenn du für diese App freigeschaltet bist. Das Bier bleibt bei dir gespeichert.')}
+      GEM.mine=items}
+    GEM.st[sub.id]='neu';put('beer_'+id,{...S['beer_'+id],sub:{id:sub.id,...(sub.tok?{tok:sub.tok}:{})}});toast('Danke! Dein Bier ist jetzt in Prüfung')}
+  catch(e){toast(e.gem?e.message:'Das hat nicht geklappt.')}finally{GEM.busy=false}}
+async function gemWithdraw(id){const b=S['beer_'+id];if(!b?.sub)return;
+  try{if(GEMAPI)await gemApi('/zurueck',{id:b.sub.id,tok:b.sub.tok}).catch(e=>{if(e.status!==404)throw e});
+    else{const items=GEM.mine.filter(x=>x.id!==b.sub.id);await GEM.db.doc('beersugg/'+SOC.uid).set({items});GEM.mine=items}
+    GMAP.delete(b.sub.id);const{sub,...r}=b;put('beer_'+id,r);toast('Vorschlag zurückgezogen')}catch(e){toast(e.gem?e.message:'Das hat nicht geklappt.')}}
+const GEMHINT='Name, Brauerei, Zutaten und Foto sieht nach der Prüfung jeder. Deine Wertung und Notizen bleiben privat.';
+/* zwei gleichwertige Knöpfe statt eines vorausgewählten Häkchens */
+const gemBtns=label=>GEM.on?`<button class="btn alt" value="ich">Nur für mich</button><button class="btn" value="alle"><i class="ph ph-users-three"></i>Für alle vorschlagen</button><p class="small mut" style="flex:1 1 100%;margin:4px 0 0">${GEMHINT}</p>`:`<button class="btn">${label}</button>`;
+function gemBox(b){if(!GEM.on)return'';
+  if(b.gem)return GEM.admin?`<button class="btn ghost" data-gemweg="${esc(b.id)}" style="width:100%;margin-top:12px"><i class="ph ph-eye-slash"></i>Aus dem Katalog nehmen</button>`:'';
+  if(!b.own)return'';
+  const st=b.sub&&(GEM.st[b.sub.id]||'neu');
+  if(!st||st==='weg')return`<button class="btn alt" data-gemsub="${esc(b.id)}" style="width:100%;margin-top:12px"><i class="ph ph-users-three"></i>Für alle vorschlagen</button><p class="small mut" style="margin:6px 0 0">${GEMHINT}</p>`;
+  const T={neu:['ph-hourglass-medium','In Prüfung für den gemeinsamen Katalog'],ok:['ph-seal-check','Im gemeinsamen Katalog für alle sichtbar'],nein:['ph-x-circle','Nicht in den Katalog aufgenommen. Bei dir bleibt es gespeichert.']}[st]||['ph-info','Status unbekannt'];
+  const wd=st==='neu'||(st==='ok'&&GEMAPI);   // in der Claude-Version löscht nur der Besitzer Freigegebenes
+  return`<p class="small" style="margin:14px 0 0;display:flex;gap:8px"><i class="ph-fill ${T[0]}"></i><span>${T[1]}${wd?` · <button class="link small" data-gemwd="${esc(b.id)}" style="background:none;border:0;padding:0">Zurückziehen</button>`:''}</span></p>`}
+
+/* --- prüfen (nur Besitzer) --- */
+async function gemPending(){try{const r=await gemApi('/admin/offen',{},true);GEM.n=+r.n||0;GEM.err='';
+    GEM.A=(Array.isArray(r.a)?r.a:[]).map(o=>{const b=gemBeer(gT(o.id,60),o);return b&&{...b,ts:+o.ts||0,foto:safeUrl(o.foto)}}).filter(Boolean)}
+  catch(e){GEM.err=e.status===401?'Der Schlüssel für die Prüfung stimmt nicht mehr. Öffne den Prüf-Link noch einmal.':e.message;if(e.status===401)GEM.A=[]}
+  if(['pruefen','profil'].includes(route()[0])&&!gemTyping())render()}
+const gemTyping=()=>!!document.activeElement?.closest?.('[data-gemcard]');
+const gemAdminBox=()=>GEM.admin?`<section class="band"><div class="wrap"><a class="card gemadm" href="#pruefen"><i class="ph ph-seal-check"></i><span><b>Vorgeschlagene Biere prüfen</b><small class="mut">${GEM.err?esc(GEM.err):GEM.n?GEM.n+(GEM.n===1?' Bier wartet':' Biere warten')+' auf dich':'Gerade wartet nichts'}</small></span><i class="ph ph-caret-right"></i></a></div></section>`:'';
+V.pruefen=()=>{if(!GEM.admin)return`<div class="wrap band"><div class="empty"><i class="ph ph-lock-simple"></i>Hier prüft der Besitzer der App neue Biere. <a class="link" href="#entdecken">Zur Startseite</a></div></div>`;
+  return`<section class="wrap hello"><div class="date">${GEM.n} in Prüfung</div><div class="row" style="margin:0"><h1>Biere prüfen</h1></div></section><section class="band"><div class="wrap">
+${GEM.err?`<p class="warnbox"><i class="ph-fill ph-warning-circle"></i>${esc(GEM.err)}</p>`:''}<p class="mut" style="margin:0 0 16px">Tippfehler kannst du vor dem Freigeben korrigieren. Freigegebene Biere erscheinen im Katalog, Abgelehntes wird nicht gezeigt.</p>
+${GEM.A.length?`<div class="pend">${GEM.A.map(b=>`<form class="card pcard gemc" data-gemcard="${esc(b.id)}"><div class="gemr">${b.foto?`<img src="${esc(b.foto)}" alt="Eingereichtes Foto">`:`<span class="small mut">Ohne Foto</span>`}<div>
+<label class="f">Name<input class="in" name="n" maxlength="80" required value="${esc(b.n)}"></label><label class="f">Brauerei<input class="in" name="b" maxlength="80" required value="${esc(b.b)}"></label></div></div>
+<label class="f">Herkunft<input class="in" name="o" maxlength="60" value="${esc(b.o==='–'?'':b.o)}"></label>
+<div class="gem2"><label class="f">Stil<select name="s">${Object.keys(STY).map(s=>`<option ${s===b.s?'selected':''}>${esc(s)}</option>`).join('')}</select></label><label class="f">Alkohol %<input class="in" name="abv" type="number" step="0.1" min="0" max="70" value="${esc(b.abv??'')}"></label></div>
+${[...b.h,...b.m,b.y].filter(Boolean).length?`<p class="small mut">Zutaten: ${esc([...b.h,...b.m,b.y].filter(Boolean).join(', '))}</p>`:''}${b.d?`<p class="small mut">${esc(b.d)}</p>`:''}
+${b.foto?'<label class="chk"><input type="checkbox" name="of"><span>Ohne Foto freigeben</span></label>':''}
+<div class="pbt"><button class="btn"><i class="ph ph-seal-check"></i>Freigeben</button><button type="button" class="btn ghost" data-gemno="${esc(b.id)}">Ablehnen</button></div></form>`).join('')}</div>`:`<div class="empty"><i class="ph ph-check-circle"></i>Alles geprüft.</div>`}</div></section>`};
+async function gemDecide(id,ok,b,ohneFoto){const x=GEM.A.find(y=>y.id===id);
+  if(ok){const t=await gemTwin(b.n,b.b,id);if(t){toast(`${t.n} steht schon im Katalog.`);return false}}
+  try{if(GEMAPI)await gemApi(ok?'/admin/ok':'/admin/nein',ok?{id,b,ohneFoto}:{id},true);
+    else await GEM.db.doc('beerok/'+id).set(ok?{st:'ok',b:{...gemData(x),...b},...(x.foto&&!ohneFoto?{foto:x.foto}:{}),ts:Date.now()}:{st:'nein'});
+    if(ok&&GEMAPI)GMAP.set(id,{...x,...b,o:b.o||'–',ph:x.foto&&!ohneFoto?{url:x.foto}:undefined,foto:undefined});if(!ok)GMAP.delete(id);
+    if(x){GEM.A=GEM.A.filter(y=>y.id!==id);GEM.n=Math.max(0,GEM.n-1)}
+    toast(ok?'Freigegeben, jetzt für alle sichtbar':x?'Abgelehnt':'Aus dem Katalog genommen');document.activeElement?.blur();
+    if(!x)location.hash='entdecken';render();if(GEMAPI&&!GEM.A.length&&GEM.n)gemPending();return true}
+  catch(e){toast(e.gem?e.message:'Das hat nicht geklappt.');return false}}
+app.addEventListener('submit',e=>{const f=e.target.closest('[data-gemcard]');if(!f)return;e.preventDefault();const d=new FormData(f),v=k=>String(d.get(k)||'').trim();
+  gemDecide(f.dataset.gemcard,true,{n:v('n'),b:v('b'),o:v('o'),s:v('s'),abv:v('abv')===''?null:+v('abv')},!!d.get('of'))});
+app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.gemsub){t.disabled=true;gemSubmit(d.gemsub).finally(()=>{t.disabled=false})}
+  else if(d.gemwd)gemWithdraw(d.gemwd);
+  else if(d.gemno)gemDecide(d.gemno,false);
+  else if(d.gemweg){if(t.dataset.sure)gemDecide(d.gemweg,false);else{t.dataset.sure=1;t.textContent='Wirklich für alle entfernen?'}}});
+addEventListener('hashchange',()=>{gemLink();if(location.hash==='#pruefen'&&GEM.admin&&GEMAPI)gemPending()});
+if(GEMAPI)setTimeout(gemWeb,0);
 
 /* ---------- explore sections (merged into Entdecken) ---------- */
 function exploreSections(){
@@ -2838,6 +2960,7 @@ async function socInit(db,user,uid){
   try{SOC.owner=!!(await user.isOwner())}catch(e){}
   try{SOC.me=await user.me()}catch(e){}
   try{SOC.assets=await claude.use('assets')}catch(e){}
+  gemClaude();
   const map=s=>{const o={};for(const d of s.docs){try{o[d.id]=d.data()}catch(e){}}return o};
   const watch=(path,fn)=>{try{db.collection(path).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;fn(map(s));SOC.loaded[path]=1;socRender(path)},()=>{})}catch(e){}};
   watch('profiles',m=>{SOC.P=m});
@@ -3102,7 +3225,7 @@ V.profil=()=>{
 <div class="card"><h3>Lieblingsstile</h3>${hb(tally(b=>[b.s]))}</div>
 <div class="card"><h3>Lieblingshopfen</h3>${hb(tally(b=>b.h))}</div>
 </div></section>
-${likedB.length?`<section class="band"><div class="wrap"><div class="row"><h2>Gemocht</h2></div>${rail(likedB.map(b=>cov(b)))}</div></section>`:''}${webBox()}`};
+${likedB.length?`<section class="band"><div class="wrap"><div class="row"><h2>Gemocht</h2></div>${rail(likedB.map(b=>cov(b)))}</div></section>`:''}${gemAdminBox()}${webBox()}`};
 let pendingAva=undefined;
 function editProfile(){const P=S.profile||{};pendingAva=undefined;
   const opts=sel=>`<option value="">–</option>`+beers().slice().sort((a,b)=>a.n.localeCompare(b.n,'de')).map(b=>`<option value="${esc(b.id)}" ${sel===b.id?'selected':''}>${esc(b.n)} (${esc(b.b)})</option>`).join('');
@@ -3193,7 +3316,7 @@ function tmMount(id){tmSel=id;tmZ={k:1,tx:0,ty:0};tmDraw(!!window.tmIntro);tmBin
   const st=$('#tmstage');let w=st.clientWidth;tmRO=new ResizeObserver(()=>{if(Math.abs(st.clientWidth-w)>4){w=st.clientWidth;tmDraw(false)}});tmRO.observe(st);
   if(!window.tmIntro&&window.gsap&&!RM){gsap.from('#tmsvg .tm-dots circle',{scale:0,transformOrigin:'50% 50%',duration:.6,ease:'back.out(2)',stagger:{amount:.8,from:'random'}});gsap.from('#tmcard',{y:30,opacity:0,duration:.6,delay:.5,ease:'power3.out'})}}
 function tmUnmount(){if(tmRO){tmRO.disconnect();tmRO=null}}
-function tmSelect(id){if(!beer(id))return;tmSel=id;SFX.pop();history.replaceState(null,'','#geschmack-'+id);lastKey=location.hash;tmDraw(false);
+function tmSelect(id){if(!beer(id))return;tmSel=id;SFX.pop();history.replaceState(history.state,'','#geschmack-'+id);lastKey=location.hash;tmDraw(false);
   if(window.gsap&&!RM){gsap.from('#tmsvg .tm-links line',{attr:{x2:(i,el)=>el.getAttribute('x1'),y2:(i,el)=>el.getAttribute('y1')},duration:.7,ease:'power3.out',stagger:.05});gsap.from('#tmcard',{y:14,opacity:.3,duration:.4})}}
 
 /* the intro: the bottle shrinks into its own dot, the map ripples in from there */
@@ -3534,7 +3657,7 @@ function afterRender(v){placeMotifs();
 /* splash out */
 function hideSplash(){const sp=document.getElementById('splash');if(!sp)return;const el=performance.now()-(window.SPLASH_T0||0);const wait=RM?150:Math.max(0,2050-el);
   setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),RM?700:1000)},wait)}
-if(/[?&]hbtest\b/.test(location.search))window.__hb={put,pubProfile,setFollow,saveLog,openStories,findAddress,openShopDlg,applyDesign,render,SOC,saveShop};
+if(/[?&]hbtest\b/.test(location.search))window.__hb={put,pubProfile,setFollow,saveLog,openStories,findAddress,openShopDlg,applyDesign,render,SOC,saveShop,beers,GEM,GMAP,BASE,STY,openBeerDlg,gemTwin,get S(){return S}};
 
 /* ---------- award celebration: drawn scene. Two mugs clink with sloshing beer, foam bursts,
    the medal spins out of the splash, lands on its ribbon and swings. Colours from the design variables. ---------- */
@@ -3767,12 +3890,35 @@ dialog.awstage::backdrop{background:transparent;backdrop-filter:none}
 /* ---------- router ---------- */
 function route(){const h=location.hash.slice(1)||'entdecken';for(const p of ['bier','geschmack','freund'])if(h.startsWith(p+'-'))return[p,h.slice(p.length+1)];if(h==='explore')return['entdecken'];return[V[h]&&!['bier','geschmack','freund'].includes(h)?h:'entdecken']}
 let lastKey='',pendScroll='';
+/* ---------- Position beim Zurückgehen ----------
+   Jeder Verlaufseintrag bekommt über history.state eine Kennung {hp,i,from,fromId}. Beim Verlassen einer Seite werden Scrollposition und
+   die Stellung der waagerechten Reihen gemerkt, beim Zurück- oder Vorwärtsgehen wiederhergestellt. Neue Seiten beginnen oben. */
+try{history.scrollRestoration='manual'}catch(e){}
+const POSK='hopfenbuch:pos',POS=new Map((()=>{try{return JSON.parse(sessionStorage.getItem(POSK))||[]}catch(e){return[]}})());
+let navCur=null,navBack='';
+const secKey=el=>{const s=el.closest('section');return s?s.querySelector('h2')?.textContent||s.className:''};
+const railEls=()=>[...app.querySelectorAll('.rail,.chips.scroll')];
+const railPos=()=>railEls().filter(r=>r.scrollLeft>0).map(r=>[secKey(r),r.classList[0],Math.round(r.scrollLeft)]);
+const railSet=R=>{if(R.length)for(const r of railEls()){const x=R.find(x=>x[0]===secKey(r)&&x[1]===r.classList[0]);if(x)r.scrollLeft=x[2]}};
+function posSave(){if(!navCur)return;
+  /* Abschnitt in der Bildmitte mitmerken: kommt darüber etwas dazu (z. B. „Zuletzt getrunken“), stimmt die Stelle trotzdem */
+  let a=null;for(const s of app.querySelectorAll('section.band')){const t=s.getBoundingClientRect().top;if(t>innerHeight*.55)break;a=[secKey(s),Math.round(t)]}
+  POS.delete(navCur.hp);POS.set(navCur.hp,{y:Math.round(scrollY),a,r:railPos()});if(POS.size>60)POS.delete(POS.keys().next().value)}
+function posLoad(p){railSet(p.r);scrollTo(0,p.y);
+  if(p.a&&p.y>0){const s=[...app.querySelectorAll('section.band')].find(s=>secKey(s)===p.a[0]);if(s)scrollBy(0,s.getBoundingClientRect().top-p.a[1])}}
+/* liefert die gemerkte Position, wenn dieser Verlaufseintrag schon einmal offen war */
+function navEnter(){let st=history.state;
+  if(!st?.hp){st={hp:Date.now().toString(36)+Math.random().toString(36).slice(2,6),i:navCur?navCur.i+1:0,from:lastKey,fromId:navCur?.hp||''};try{history.replaceState(st,'')}catch(e){}}
+  navCur=st;const p=POS.get(navBack||st.hp);navBack='';return p}
+function navGoBack(){const c=navCur,h=location.hash;history.back();
+  setTimeout(()=>{if(location.hash===h&&navCur===c){navBack=c.fromId;location.hash=c.from||'entdecken'}},700)}
+addEventListener('pagehide',()=>{posSave();try{sessionStorage.setItem(POSK,JSON.stringify([...POS]))}catch(e){}});
 function render(){
   const [v,arg]=route();const key=location.hash;
   if(dlg.open)return;
   const ae=document.activeElement;
   if(key===lastKey&&ae&&(ae.id==='q'||ae.tagName==='TEXTAREA'||ae.id==='rng'))return;
-  const same=key===lastKey,keep=same?scrollY:0;lastKey=key;
+  const same=key===lastKey,keep=same?scrollY:0,rails=same?railPos():null;if(!same)posSave();const back=same&&navCur?null:navEnter();lastKey=key;
   const rate=$('#rate'),pending=same&&rate?{v:+rate.dataset.v,like:$('#like')?.getAttribute('aria-pressed'),nt:$('#nt')?.value}:null;
   if(mapObj){mapObj.remove();mapObj=null}
   if(tmapRO){tmapRO.disconnect();tmapRO=null}
@@ -3791,7 +3937,7 @@ function render(){
   if(v==='bier'){const r=$('#rate');if(r){rateWidget(r,pending?pending.v:(+r.dataset.v||0));if(pending){$('#like')?.setAttribute('aria-pressed',pending.like||'false');if(pending.nt)$('#nt').value=pending.nt}}}
   if(v==='karte')initMap();
   if(v==='tagebuch'){const s=document.querySelector('.heat .scroll');if(s)s.scrollLeft=1e5}
-  scrollTo(0,keep);
+  if(back)posLoad(back);else{if(rails)railSet(rails);scrollTo(0,keep)}
 }
 function popNum(){if(window.gsap&&!RM)gsap.fromTo('#rvout',{scale:.92},{scale:1,duration:.45,ease:'back.out(3)',transformOrigin:'left bottom'})}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3838,6 +3984,7 @@ app.addEventListener('click',e=>{
   if(d.rail){const r=t.parentElement.querySelector('.rail');r.scrollBy({left:+d.rail*r.clientWidth*.8,behavior:'smooth'});return}
   if(d.sf!==undefined){SFX.tap();styleF=d.sf;render();return}
   if(d.tile){styleF=d.tile;render();document.getElementById('alle')?.scrollIntoView({behavior:'smooth'});return}
+  if(t.matches('a.back,a.back2')&&navCur?.i>0&&(t.matches('.back')||navCur.from===t.getAttribute('href'))&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();navGoBack();return}
   if(t.id==='add'){openBeerDlg();return}
   if(d.r){const r=$('#rate');let v=+d.r;if(v<1)v=1;const nv=+r.dataset.v===v?0:v;rateWidget(r,nv);nv?SFX.mug(nv):SFX.remove();popNum();return}
   if(t.id==='like'){const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);SFX.heart(on);if(on&&window.gsap)gsap.fromTo(t,{scale:.7},{scale:1.06,duration:.5,ease:'back.out(4)'});return}
