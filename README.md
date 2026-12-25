@@ -1,6 +1,6 @@
 # Hopfmann
 
-Tagebuch für Craft Beer als installierbare Web-App. Alle Einträge bleiben auf dem Gerät.
+Tagebuch für Craft Beer als installierbare Web-App. Das Tagebuch bleibt auf dem Gerät. Die App wird verschlüsselt ausgeliefert, der Zugang läuft über ein Passwort.
 
 ## Quellen und Lizenzen
 - Bierdaten: [Catalog.beer](https://catalog.beer) (CC BY 4.0), [Open Food Facts](https://world.openfoodfacts.org) (ODbL), Open Beer Database (ODbL)
