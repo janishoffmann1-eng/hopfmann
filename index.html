@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' 'unsafe-eval' 'sha256-HY2SXunrO4CW7OGf4Jk17WBTwr0xrvhVx6m4TeQQc3Y=' 'sha256-p4gbHRK8F7xmkyTEkR0JtD1iAUifo+D/masf/o2466I=' 'sha256-Kk0qRsL+AmDbshC5zdle8kD8XK+1+jVG+D5amYJ/Hhw=' 'sha256-v5waIOY9BLXcK2lY86/lY487mQ24Ia4OQw+Ty1fpOjc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://hopfmann-katalog.hopfmann.workers.dev; font-src 'self'; connect-src 'self' blob: data: https://hopfmann-katalog.hopfmann.workers.dev; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' 'unsafe-eval' 'sha256-rs5ZFzzaH++t+fU7pNEKvaxwZpRk5YpEXPTz1JO9xt0=' 'sha256-p4gbHRK8F7xmkyTEkR0JtD1iAUifo+D/masf/o2466I=' 'sha256-Kk0qRsL+AmDbshC5zdle8kD8XK+1+jVG+D5amYJ/Hhw=' 'sha256-AdK3inB9GqPb2ZnMGMMoNEMIdz8qAnrBkKwkASsUMJs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://hopfmann-katalog.hopfmann.workers.dev; font-src 'self'; connect-src 'self' blob: data: https://hopfmann-katalog.hopfmann.workers.dev; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -21,7 +21,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2
 const K='hopfmann:zugang',$=i=>document.getElementById(i),f=$('f'),say=t=>{$('msg').textContent=t};
 const get=()=>{try{const o=JSON.parse(localStorage.getItem(K));return o&&/^[0-9a-f]{64}$/.test(o.k)?o:null}catch(e){return null}};
 async function open(o){
-  const r=await fetch('app-6a8b4aaad6a8.bin');if(!r.ok)throw Error('netz');const d=new Uint8Array(await r.arrayBuffer());
+  const r=await fetch('app-1f49c329c836.bin');if(!r.ok)throw Error('netz');const d=new Uint8Array(await r.arrayBuffer());
   const k=await crypto.subtle.importKey('raw',Uint8Array.from(o.k.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);
   let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},k,d.subarray(12))}catch(e){throw Error('key')}
   document.open();document.write(new TextDecoder().decode(t));document.close()}
