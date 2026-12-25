@@ -1,5 +1,5 @@
-const V='hopfmann-aa22bba576';
-const CORE=['./','manifest.webmanifest','icon-180.png','icon-512.png',"vendor/fonts.css", "vendor/ph/regular/style.css", "vendor/ph/fill/style.css", "vendor/leaflet.css", "vendor/leaflet.js", "vendor/confetti.js", "vendor/gsap.min.js", "vendor/SplitText.min.js", "vendor/ph/regular/Phosphor.woff2", "vendor/ph/fill/Phosphor-Fill.woff2", "app-f16f62548427.bin"];
+const V='hopfmann-760416dbe8';
+const CORE=['./','manifest.webmanifest','icon-180.png','icon-512.png',"vendor/fonts.css", "vendor/ph/regular/style.css", "vendor/ph/fill/style.css", "vendor/leaflet.css", "vendor/leaflet.js", "vendor/confetti.js", "vendor/gsap.min.js", "vendor/SplitText.min.js", "vendor/ph/regular/Phosphor.woff2", "vendor/ph/fill/Phosphor-Fill.woff2", "app-8563b646e655.bin"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('hopfmann-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
