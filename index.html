@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' 'unsafe-eval' 'sha256-3vlDCsqSn3Qe5WiYxJV7fIdHjOKDtd3NqzY1zGZ7cHs=' 'sha256-p4gbHRK8F7xmkyTEkR0JtD1iAUifo+D/masf/o2466I=' 'sha256-Kk0qRsL+AmDbshC5zdle8kD8XK+1+jVG+D5amYJ/Hhw=' 'sha256-WlToWWI12b7bRsT9RWzKp4cP/Gat2SppfiEKyxeYE0Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://hopfmann-katalog.hopfmann.workers.dev; font-src 'self'; connect-src 'self' blob: data: https://hopfmann-katalog.hopfmann.workers.dev; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' 'unsafe-eval' 'sha256-7VdJCnwlDGYVO9z/nmzdDRRFsHZPbBOVJ3i3iMPVKrg=' 'sha256-p4gbHRK8F7xmkyTEkR0JtD1iAUifo+D/masf/o2466I=' 'sha256-Kk0qRsL+AmDbshC5zdle8kD8XK+1+jVG+D5amYJ/Hhw=' 'sha256-RaepXG89k4V6leEngCm6hSMiIH1Jt5iZJMGIUq594vM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://hopfmann-katalog.hopfmann.workers.dev; font-src 'self'; connect-src 'self' blob: data: https://hopfmann-katalog.hopfmann.workers.dev; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -12,30 +12,36 @@ html{background:#0e1e13;color:#f1f6ec;font:17px/1.5 system-ui,sans-serif}body{ma
 form{width:100%;max-width:340px;text-align:center}img{width:96px;height:96px;border-radius:24px}h1{font-size:30px;margin:16px 0 4px}p{margin:0 0 20px;color:#b9c9b6}
 label{display:block;text-align:left;font-weight:600;font-size:15px;margin-bottom:6px}input,button{width:100%;box-sizing:border-box;font:inherit;min-height:52px;border-radius:16px;border:0;padding:0 16px}
 input{background:#1d3324;color:inherit;border:1px solid #48664f}button{margin-top:12px;background:#c8ef6c;color:#14260f;font-weight:700;cursor:pointer}button:disabled{opacity:.6}
-input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}#msg{min-height:26px;margin:12px 0 0;color:#ffc9a3}
+input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}form .u{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}#msg{min-height:26px;margin:12px 0 0;color:#ffc9a3}
 </style></head><body>
 <form id="f" hidden><img src="icon-180.png" alt=""><h1>Hopfmann</h1><p>Gib einmal das Passwort ein, dann merkt sich dieses Gerät den Zugang.</p>
-<label for="p">Passwort</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" required><button id="b">Öffnen</button><p id="msg" role="alert"></p></form>
+<input class="u" type="text" name="username" autocomplete="username" value="Hopfmann" readonly tabindex="-1" aria-hidden="true">
+<label for="p">Passwort</label><input id="p" name="password" type="password" autocomplete="current-password" autocapitalize="none" required><button id="b">Öffnen</button><p id="msg" role="alert"></p></form>
 <noscript>Hopfmann braucht JavaScript.</noscript>
 <script>(()=>{
 const K='hopfmann:zugang',$=i=>document.getElementById(i),f=$('f'),say=t=>{$('msg').textContent=t};
-const get=()=>{try{const o=JSON.parse(localStorage.getItem(K));return o&&/^[0-9a-f]{64}$/.test(o.k)?o:null}catch(e){return null}};
+const ok=s=>{try{const o=JSON.parse(s);return o&&/^[0-9a-f]{64}$/.test(o.k)?o:null}catch(e){return null}};
+/* Zugang doppelt merken: Beim Ablegen auf dem Home-Bildschirm übernimmt das iPhone (ab iOS 17.2) nur Cookies, nicht localStorage. So fragt das Symbol nicht noch einmal. */
+const CK='hopfmann_zugang',cook=(v,t)=>{try{document.cookie=CK+'='+encodeURIComponent(v)+';path='+location.pathname.replace(/[^/]*$/,'')+';max-age='+t+';samesite=strict'+(location.protocol==='https:'?';secure':'')}catch(e){}};
+const get=()=>{let o=null;try{o=ok(localStorage.getItem(K))}catch(e){}if(o)return o;try{return ok(decodeURIComponent((document.cookie.split('; ').find(c=>c.startsWith(CK+'='))||'').slice(CK.length+1)))}catch(e){return null}};
+const merk=o=>{const s=JSON.stringify({k:o.k,z:o.z});try{localStorage.setItem(K,s)}catch(e){}cook(s,34e6)};
 async function open(o){
-  const r=await fetch('app-d2e41646d995.bin');if(!r.ok)throw Error('netz');const d=new Uint8Array(await r.arrayBuffer());
+  const r=await fetch('app-d81c3c5754e3.bin');if(!r.ok)throw Error('netz');const d=new Uint8Array(await r.arrayBuffer());
   const k=await crypto.subtle.importKey('raw',Uint8Array.from(o.k.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);
   let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},k,d.subarray(12))}catch(e){throw Error('key')}
+  merk(o);
   document.open();document.write(new TextDecoder().decode(t));document.close()}
 const show=m=>{f.hidden=false;say(m||'');$('p').focus()};
-const fail=e=>{if(e.message==='key'){try{localStorage.removeItem(K)}catch(x){}show('Das Passwort wurde geändert. Bitte gib das neue ein.')}else show('Keine Verbindung. Lade die Seite gleich noch einmal.')};
+const fail=e=>{if(e.message==='key'){try{localStorage.removeItem(K)}catch(x){}cook('',0);show('Das Passwort wurde geändert. Bitte gib das neue ein.')}else show('Keine Verbindung. Lade die Seite gleich noch einmal.')};
 f.onsubmit=async e=>{e.preventDefault();$('b').disabled=true;say('');
   try{let r;try{r=await fetch('https://hopfmann-katalog.hopfmann.workers.dev/zugang',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:$('p').value})})}catch(x){say('Keine Verbindung. Versuch es gleich noch einmal.');return}
     const o=await r.json().catch(()=>({}));if(!r.ok){say(typeof o.err==='string'?o.err:'Das hat nicht geklappt.');return}
-    try{localStorage.setItem(K,JSON.stringify({k:o.k,z:o.z}))}catch(x){}
+    merk(o);
     await open(o).catch(fail)}finally{const b=$('b');if(b)b.disabled=false}};
 /* Geräte von vor dem Passwort: App-Daten oder Zwischenspeicher sind schon da, sie kommen ohne Eingabe hinein */
 const alt=async()=>{try{if(Object.keys(localStorage).some(k=>k.startsWith('hopfenbuch:')))return true;return(await caches.keys()).some(k=>k.startsWith('hopfmann-'))}catch(e){return false}};
 (async()=>{let o=get();
-  if(!o&&await alt()){try{const r=await fetch('https://hopfmann-katalog.hopfmann.workers.dev/alt',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});if(r.ok){const a=await r.json();o={k:a.k,z:a.z};try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}}catch(e){fail(e);return}}
+  if(!o&&await alt()){try{const r=await fetch('https://hopfmann-katalog.hopfmann.workers.dev/alt',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});if(r.ok){const a=await r.json();o={k:a.k,z:a.z}}}catch(e){fail(e);return}}
   o?open(o).catch(fail):show()})();
 })()</script>
 </body></html>
